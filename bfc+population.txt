@@ -1,0 +1,92 @@
+/*==============================================================================
+  BFC 월단위 추출 쿼리
+  - HHDT_POPULATION_MM (월별 자격) + HHDT_DSES_YY (연별 소득/재산) 조합
+  - 기존 BFC 연단위 로직을 월단위로 변환
+ 
+  사용법: %BFC_MONTHLY(STRT=201401, STP=201412);
+          %BFC_MONTHLY(STRT=201401, STP=201612);  /* 다년도 월단위도 가능 */
+==============================================================================*/
+ 
+%MACRO BFC_MONTHLY(STRT=, STP=);
+ 
+    %LOCAL YYYYMM;
+    %DO YYYYMM = &STRT. %TO &STP.;
+ 
+        /* 13월이 되면 다음 해 1월로 전환 */
+        %IF %SUBSTR(&YYYYMM., 5, 2) = 13 %THEN
+            %LET YYYYMM = %EVAL(%SUBSTR(&YYYYMM., 1, 4) + 1)01;
+ 
+        %PUT NOTE: ===== Processing BFC_&YYYYMM. =====;
+ 
+        PROC SQL;
+            &connect.;
+ 
+            CREATE TABLE AA.BFC_&YYYYMM. AS
+            SELECT * FROM CONNECTION TO X1(
+ 
+                SELECT
+                      B.STD_YYYYMM
+ 
+                    /* 개인식별번호 (MD5 해시 처리) */
+                    , CAST(
+                        HASH_MD5(
+                            TO_BINARY(A.INDI_DSCM_NO),
+                            TO_BINARY(%nrbquote('&TG.'))
+                        ) AS VARCHAR(32)
+                      ) AS INDI_DSCM_NO
+ 
+                    /* ── HHDT_POPULATION_MM 컬럼 (월별 자격정보) ── */
+                    , B.SEX_TYPE                            /* 성별              */
+                    , B.BYEAR                               /* 출생연도          */
+                    , B.GAIBJA_TYPE                         /* 가입자구분        */
+                    , SUBSTR(B.RVSN_ADDR_CD, 1, 5) AS RVSN_ADDR_CD  /* 보정행정동(시군구) */
+ 
+                    /* ── HHDT_DSES_YY 컬럼 (연별 소득/재산정보) ── */
+                    , C.CALC_CTRB_FD                        /* 산정보험료_기준일자        */
+                    , C.CALC_CTRB_VTILE_FD                  /* 산정보험료20분위_기준일자  */
+                    , C.CNT_ID_HHHI_FD                      /* 증인원수_기준일자          */
+                    , C.CMPR_DSB_GRADE                      /* 종합장애등급코드           */
+                    , C.MAIN_DSB_TYPE                       /* 주장애유형                 */
+                    , C.INDTP_CD                             /* 업종세부분류               */
+ 
+                FROM TARGET_&TG. AS A
+ 
+                /* 월별 자격 테이블 조인 */
+                INNER JOIN NHISBDA.HHDT_POPULATION_MM AS B
+                    ON  A.INDI_DSCM_NO = B.INDI_DSCM_NO
+                    AND B.STD_YYYYMM   = %nrbquote('&YYYYMM.')
+ 
+                /* 연별 소득/재산 테이블 조인 (월의 앞 4자리 = 연도) */
+                INNER JOIN NHISBDA.HHDT_DSES_YY AS C
+                    ON  A.INDI_DSCM_NO = C.INDI_DSCM_NO
+                    AND C.STD_YYYY     = SUBSTR(%nrbquote('&YYYYMM.'), 1, 4)
+ 
+                WHERE B.INDI_DSCM_NO <> 0
+                  AND B.INDI_DSCM_NO IS NOT NULL
+                  AND B.INDI_DSCM_NO < 90000000
+ 
+            );
+ 
+            DISCONNECT FROM X1;
+        QUIT;
+ 
+        %PUT NOTE: ===== BFC_&YYYYMM. Created =====;
+ 
+    %END;
+ 
+%MEND BFC_MONTHLY;
+ 
+ 
+/*==============================================================================
+  실행 예시
+==============================================================================*/
+ 
+/* 예시 1: 2014년 1월 ~ 12월 (1개년) */
+%BFC_MONTHLY(STRT=201401, STP=201412);
+ 
+/* 예시 2: 2014년 1월 ~ 2016년 12월 (3개년, 월단위 반복) */
+%BFC_MONTHLY(STRT=201401, STP=201612);
+ 
+/* 예시 3: 특정 기간만 */
+%BFC_MONTHLY(STRT=202001, STP=202006);
+ 
