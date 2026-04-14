@@ -1,0 +1,108 @@
+Name;SQL Data Type;Dimension;Column Store Data Type;Key;Not Null;Default;Comment
+HC_BZ_YYYY;NVARCHAR;4;STRING;X(1);X;;건강검진사업년도
+HC_DMD_NO;DECIMAL;10;FIXED;X(2);X;;건강검진청구번호
+HC_DMD_SEQ;DECIMAL;7;FIXED;X(3);X;;건강검진청구순번
+LAST_LDN_DTTM;NVARCHAR;14;STRING;;;;최종적재일시
+HCR_SPCD;NVARCHAR;3;STRING;;;;건강검진결과구분코드
+HMO_NO;NVARCHAR;15;STRING;;;;건강관리고유번호
+INDI_DSCM_NO;DECIMAL;10;FIXED;;;;개인식별번호
+HC_TGT_PTTN_CD;NVARCHAR;2;STRING;;;;건강검진대상유형코드
+PYAM_PAY_PTTN_CD;NVARCHAR;1;STRING;;;;급여지급유형코드
+HCC_NO;NVARCHAR;8;STRING;;;;건강검진기관번호
+HC_PLC_SPCD;NVARCHAR;1;STRING;;;;건강검진장소구분코드
+SBIP_EXMD_CLCD;NVARCHAR;2;STRING;;;;수검자검진직역코드
+HC_DT;NVARCHAR;8;STRING;;;;건강검진일자
+HCR_JUDG_DT;NVARCHAR;8;STRING;;;;건강검진결과판정일자
+HCR_NTC_DT;NVARCHAR;8;STRING;;;;건강검진결과통보일자
+LAST_YN;NVARCHAR;1;STRING;;;;최종여부
+Q_PHX_DX_STK;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 뇌졸증(중풍) 진단여부
+Q_PHX_DX_HTDZ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 심장병(심근경색/협심증) 진단여부
+Q_PHX_DX_HTN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 고혈압 진단여부
+Q_PHX_DX_DM;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 당뇨병 진단여부
+Q_PHX_DX_DLD;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 이상지질혈증 진단여부
+Q_PHX_DX_PTB;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 폐결핵 진단여부
+Q_PHX_DX_ETC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 기타(암포함) 진단여부
+Q_PHX_TX_STK;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 뇌졸증(중풍) 약물치료여부
+Q_PHX_TX_HTDZ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 심장병(심근경색/협심증) 약물치료여부
+Q_PHX_TX_HTN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 고혈압 약물치료여부
+Q_PHX_TX_DM;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 당뇨병 약물치료여부
+Q_PHX_TX_DLD;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 이상지질혈증 약물치료여부
+Q_PHX_TX_PTB;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 폐결핵 약물치료여부
+Q_PHX_TX_ETC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진1] 기타(암포함) 약물치료여부
+Q_FHX_STK;DECIMAL;34;DECIMAL_FLOAT;;;;[문진2] 뇌졸증(중풍) 가족력여부
+Q_FHX_HTDZ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진2] 심장병(심근경색/협심증) 가족력여부
+Q_FHX_HTN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진2] 고혈압 가족력여부
+Q_FHX_DM;DECIMAL;34;DECIMAL_FLOAT;;;;[문진2] 당뇨병 가족력여부
+Q_FHX_ETC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진2] 기타(암포함) 가족력여부
+Q_HBV_AG;DECIMAL;34;DECIMAL_FLOAT;;;;[문진3] B형간염 항원보유자입니까?
+Q_SMK_YN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진4] 지금까지 평생 총 5갑(100개비)이상의 담배를 피운 적이 있습니까?
+Q_SMK_NOW_YN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진4-1] 현재 일반담배(궐련)을 피우십니까?
+Q_SMK_DRT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진4-1] 현재 일반담배(궐련)을 피우십니까? (년)
+Q_SMK_AMT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진4-1-1] 현재 일반담배(궐련)을 피우십니까? (개비)
+Q_SMK_STP_DRT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진4-1-2] 현재 일반담배(궐련)을 피우십니까? (끊은지 년)
+Q_HNBT_YN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진5] 지금까지 궐련형 전자담배 (가열담배, 예)아이코스, 글로, 릴 등)을 피운적 있습니까?
+Q_HNBT_NOW_YN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진5-1] 현재 궐련형 전자담배(가열담배) 피우십니까?
+Q_HNBT_DRT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진5-1] 현재 궐련형 전자담배(가열담배) 피우십니까? (년)
+Q_HNBT_AMT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진5-1-1] 현재 궐련형 전자담배(가열담배) 피우십니까? (개비)
+Q_HNBT_STP_DRT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진5-1-2] 현재 궐련형 전자담배(가열담배) 피우십니까? (끊은지 년)
+Q_E_CIGA_YN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6] 액상형 전자담배를 사용한 경험이 있습니까?
+Q_E_CIGA_AMT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1] 최근 한 달 동안 액상형 전자담배를 사용한 경험이 있습니까?
+Q_DRK_PER;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6] ※지난 1년간 술을 마시는 횟수는 어느 정도 입니까?(1개만 응답)
+Q_DRK_FRQ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-0]일주일에, 한 달에, 1년에   번
+Q_DRK_SOJU_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-1]소주 잔
+Q_DRK_SOJU_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-2]소주 병
+Q_DRK_SOJU_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-3]소주 캔
+Q_DRK_SOJU_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-4]소주 cc
+Q_DRK_BEER_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-5]맥주 잔
+Q_DRK_BEER_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-6]맥주 병
+Q_DRK_BEER_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-7]맥주 캔
+Q_DRK_BEER_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-8]맥주 cc
+Q_DRK_LQR_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-9]양주 잔
+Q_DRK_LQR_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-10]양주 병
+Q_DRK_LQR_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-11]양주 캔
+Q_DRK_LQR_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-12]양주 cc
+Q_DRK_KLQR_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-13]막걸리 잔
+Q_DRK_KLQR_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-14]막걸리 병
+Q_DRK_KLQR_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-15]막걸리 캔
+Q_DRK_KLQR_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-16]막걸리 cc
+Q_DRK_WINE_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-18]와인 잔
+Q_DRK_WINE_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-19]와인 병
+Q_DRK_WINE_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-20]와인 캔
+Q_DRK_WINE_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-1-21]와인 cc
+Q_DRK_MAX_SOJU_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-1]소주 잔
+Q_DRK_MAX_SOJU_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-2]소주 병
+Q_DRK_MAX_SOJU_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-3]소주 캔
+Q_DRK_MAX_SOJU_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-4]소주 cc
+Q_DRK_MAX_BEER_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-5]맥주 잔
+Q_DRK_MAX_BEER_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-6]맥주 병
+Q_DRK_MAX_BEER_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-7]맥주 캔
+Q_DRK_MAX_BEER_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-8]맥주 cc
+Q_DRK_MAX_LQR_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-9]양주 잔
+Q_DRK_MAX_LQR_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-10]양주 병
+Q_DRK_MAX_LQR_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-11]양주 캔
+Q_DRK_MAX_LQR_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-12]양주 cc
+Q_DRK_MAX_KLQR_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-13]막걸리 잔
+Q_DRK_MAX_KLQR_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-14]막걸리 병
+Q_DRK_MAX_KLQR_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-15]막걸리 캔
+Q_DRK_MAX_KLQR_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-16]막걸리 cc
+Q_DRK_MAX_WINE_SHOT;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-18]와인 잔
+Q_DRK_MAX_WINE_BTL;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-19]와인 병
+Q_DRK_MAX_WINE_CAN;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-20]와인 캔
+Q_DRK_MAX_WINE_CC;DECIMAL;34;DECIMAL_FLOAT;;;;[문진6-2-21]와인 cc
+Q_PA_VD_FRQ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진7-1] 평소 1주일간 숨이 많이 차게 만드는 고강도 신체 활동을 며칠 하십니까? 주당   일 *고강도 신체활동의 예)달리기,에어로빅,빠른속도로 자전거 타기,건설 현장 노동,계단으로 물건 나르기 등
+Q_PA_VD_HRS;DECIMAL;34;DECIMAL_FLOAT;;;;[문진7-2-1] 평소 하루에 숨이 많이 차게 만드는 고강도 신체활동을 몇 시간 하십니까? 하루에   시간
+Q_PA_VD_MINS;DECIMAL;34;DECIMAL_FLOAT;;;;[문진7-2-2] 평소 하루에 숨이 많이 차게 만드는 고강도 신체활동을 몇 시간 하십니까? 하루에   분
+Q_PA_MD_FRQ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진8-1] 평소 1주일간, 숨이 약간 차게 만드는 중강도 신체활동을 며칠 하십니까? 주당   일 *7번 응답에 관련된 신체활동은 제외하고 답해주십시오. * 중강도 신체활동의 예)빠르게 걷기, 복식테니스,보통 속도로 자전거 타기, 가벼운 물건 나르기, 청소 등
+Q_PA_MD_HRS;DECIMAL;34;DECIMAL_FLOAT;;;;[문진8-2-1] 평소 하루에 숨이 약간 차게 만드는 중강도 신체 활동을 몇시간 하십니까? 하루에   시간
+Q_PA_MD_MINS;DECIMAL;34;DECIMAL_FLOAT;;;;[문진8-2-2] 평소 하루에 숨이 약간 차게 만드는 중강도 신체 활동을 몇시간 하십니까? 하루에   분
+Q_PA_MUSL_FRQ;DECIMAL;34;DECIMAL_FLOAT;;;;[문진9] 최근 1주일 동안 팔굽혀펴기, 윗몸일으키기, 아령, 역기, 철봉 등 근력 운동을 한 날은 며칠입니까? 주당   일
+LQ_VCC_IFZ;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진1] 인플루엔자(독감) 예방접종을 매년 하십니까?
+LQ_ADL_1;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진3-1] 음식을 차려주면 남의 도움없이 혼자서 식사하십니까?
+LQ_ADL_2;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진3-2] 옷을 챙겨 입을 때 남의 도움없이 혼자서 하십니까?
+LQ_ADL_3;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진3-3] 대소변을 보기위해 화장실 출입할 때 남의 도움 없이 혼자서 하십니까?
+LQ_ADL_4;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진3-4] 목욕하실 때 남의 도움 없이 혼자서 하십니까?
+LQ_ADL_5;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진3-5] 식사 준비를 다른 사람의 도움 없이 혼자서 하십니까?
+LQ_ADL_6;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진3-6] 상점, 이웃, 병원, 관공서 등 걸어서 혼자 갔다 올 수 있는 곳의 외출을 다른 사람의 도움 없이 혼자서 하십니까?
+LQ_FALL;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진4] 낙상에 관한 질문입니다. 지난 6개월 간 넘어진 적이 있습니까?
+LQ_URN_DIS;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진5] 배뇨장애에 관한 질문입니다. 소변장애가 있거나 소변을 지릴 경우가 있습니까?
+LQ_VCC_PN;DECIMAL;34;DECIMAL_FLOAT;;;;[노인문진2] 폐렴예방접종을 받으셨습니까?

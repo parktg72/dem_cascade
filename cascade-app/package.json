@@ -1,0 +1,14 @@
+{
+  "name": "cascade-app",
+  "version": "0.1.0",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:electron": "electron .",
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:electron\""
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "concurrently": "^8.0.0"
+  }
+}
