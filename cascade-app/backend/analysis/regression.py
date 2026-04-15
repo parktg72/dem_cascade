@@ -6,6 +6,15 @@ import pandas as pd
 import statsmodels.formula.api as smf
 
 
+# Columns never usable as covariates: identifiers, join keys, timestamps.
+_ID_COLUMN_BLOCKLIST = {
+    "INDI_DSCM_NO", "EXMDM_NO", "EXMDM_SEQ", "HMC_NO",
+    "STD_YYYYMM", "STD_YYYY", "EXMD_BZ_YYYY",
+    "MDCARE_STRT_YYYYMM", "MDCARE_STRT_DT", "LAST_LDN_DTTM",
+    "HME_DT", "EXMDRST_JUDG_DT", "EXMDRST_NTC_DT",
+}
+
+
 @dataclass
 class RegressionResult:
     covariate: str
@@ -28,7 +37,10 @@ def run_logistic(
     Returns list of RegressionResult for each covariate level.
     """
     if covariates is None:
-        covariates = [c for c in df.columns if c != outcome_col]
+        covariates = [
+            c for c in df.columns
+            if c != outcome_col and c not in _ID_COLUMN_BLOCKLIST
+        ]
 
     # Build formula with C() for categoricals
     terms = []

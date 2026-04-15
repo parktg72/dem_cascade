@@ -1,10 +1,13 @@
 from __future__ import annotations
 import asyncio
 import json
+import logging
+import threading
+import uuid
 from fastapi import APIRouter, BackgroundTasks
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import Callable, List, Optional
 from backend.api.routes_db import get_client
 from backend.config import settings
 from backend.extractor.cohort import CohortCondition
@@ -13,10 +16,56 @@ from backend.extractor.checkup_merge import extract_checkup_year
 from backend.extractor.yearly import extract_yearly
 from backend.extractor.full import extract_full
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["extract"])
 
-# Progress state (single-user desktop)
-_progress: dict = {"running": False, "done": 0, "total": 0, "current": ""}
+# Progress state (single-user desktop) — guarded by lock because background
+# tasks and SSE readers touch it from different threads.
+_progress: dict = {
+    "running": False, "done": 0, "total": 0, "current": "", "error": None,
+}
+_progress_lock = threading.Lock()
+
+
+def _progress_update(**changes) -> None:
+    with _progress_lock:
+        _progress.update(changes)
+
+
+def _progress_increment(field: str = "done", step: int = 1) -> None:
+    with _progress_lock:
+        _progress[field] = _progress.get(field, 0) + step
+
+
+def _progress_snapshot() -> dict:
+    with _progress_lock:
+        return dict(_progress)
+
+
+def _try_acquire(total: int, current: str) -> bool:
+    """Atomically transition from idle to running. Returns False if busy."""
+    with _progress_lock:
+        if _progress.get("running"):
+            return False
+        _progress.update(
+            running=True, done=0, total=total, current=current, error=None,
+        )
+        return True
+
+
+def _run_guarded(job: Callable[[], None]) -> None:
+    """Run a background extraction job with uniform error handling."""
+    try:
+        job()
+        _progress_update(running=False, current="Done")
+    except Exception:
+        err_id = uuid.uuid4().hex[:8]
+        logger.exception("extraction failed [ref=%s]", err_id)
+        _progress_update(
+            running=False,
+            current=f"error (ref {err_id})",
+            error=f"error (ref {err_id}) — see server log",
+        )
 
 
 class CohortRequest(BaseModel):
@@ -27,10 +76,8 @@ class CohortRequest(BaseModel):
     icd_match: str = "any"
     icd_positions: List[int] = [1, 2]
     insurance_types: Optional[List[str]] = None
-    custom_sql: Optional[str] = None
     start_yyyymm: str = "200901"
     end_yyyymm: str = "202312"
-    salt: str = "cascade_salt_2024"
 
 
 def _months_range(start: str, end: str) -> List[str]:
@@ -55,25 +102,26 @@ def extract_cohort(req: CohortRequest, background_tasks: BackgroundTasks):
         age_min=req.age_min, age_max=req.age_max, sex=req.sex,
         icd_codes=req.icd_codes, icd_match=req.icd_match,
         icd_positions=req.icd_positions,
-        insurance_types=req.insurance_types, custom_sql=req.custom_sql,
+        insurance_types=req.insurance_types,
     )
     months = _months_range(req.start_yyyymm, req.end_yyyymm)
-    _progress.update({"running": True, "done": 0, "total": len(months) * 2, "current": "Starting BFC extraction"})
+    if not _try_acquire(total=len(months) * 2, current="Starting BFC extraction"):
+        return {"success": False, "error": "Another extraction is already running"}
 
-    def run():
+    def job():
         for yyyymm in months:
-            _progress["current"] = f"BFC {yyyymm}"
-            extract_bfc_monthly(client, yyyymm, condition, req.salt, settings.data_dir)
-            _progress["done"] += 1
+            _progress_update(current=f"BFC {yyyymm}")
+            extract_bfc_monthly(
+                client, yyyymm, condition, settings.cascade_salt, settings.data_dir
+            )
+            _progress_increment()
         for yyyymm in months:
             for tbl in ["tbgjme20", "tbgjme30", "tbgjme40", "tbgjme60"]:
-                _progress["current"] = f"claims/{tbl} {yyyymm}"
+                _progress_update(current=f"claims/{tbl} {yyyymm}")
                 extract_claims_monthly(client, tbl, yyyymm, condition, settings.data_dir)
-            _progress["done"] += 1
-        _progress["running"] = False
-        _progress["current"] = "Done"
+            _progress_increment()
 
-    background_tasks.add_task(run)
+    background_tasks.add_task(_run_guarded, job)
     return {"success": True, "months": len(months)}
 
 
@@ -84,16 +132,16 @@ def extract_checkup(background_tasks: BackgroundTasks,
     if not client:
         return {"success": False, "error": "Not connected"}
     years = list(range(start_year, end_year + 1))
-    _progress.update({"running": True, "done": 0, "total": len(years), "current": "checkup"})
+    if not _try_acquire(total=len(years), current="checkup"):
+        return {"success": False, "error": "Another extraction is already running"}
 
-    def run():
+    def job():
         for yr in years:
-            _progress["current"] = f"checkup {yr}"
+            _progress_update(current=f"checkup {yr}")
             extract_checkup_year(client, yr, settings.data_dir)
-            _progress["done"] += 1
-        _progress.update({"running": False, "current": "Done"})
+            _progress_increment()
 
-    background_tasks.add_task(run)
+    background_tasks.add_task(_run_guarded, job)
     return {"success": True, "years": len(years)}
 
 
@@ -103,22 +151,22 @@ def extract_full_tables(background_tasks: BackgroundTasks):
     if not client:
         return {"success": False, "error": "Not connected"}
     tables = ["death", "ltc_billing", "ltc_institution", "ltc_assessment", "ltc_needs"]
-    _progress.update({"running": True, "done": 0, "total": len(tables), "current": "full tables"})
+    if not _try_acquire(total=len(tables), current="full tables"):
+        return {"success": False, "error": "Another extraction is already running"}
 
-    def run():
+    def job():
         for tbl in tables:
-            _progress["current"] = f"{tbl}"
+            _progress_update(current=f"{tbl}")
             extract_full(client, tbl, settings.data_dir)
-            _progress["done"] += 1
-        _progress.update({"running": False, "current": "Done"})
+            _progress_increment()
 
-    background_tasks.add_task(run)
+    background_tasks.add_task(_run_guarded, job)
     return {"success": True, "tables": tables}
 
 
 @router.get("/status")
 def extraction_status():
-    return _progress
+    return _progress_snapshot()
 
 
 @router.get("/status/stream")
@@ -126,9 +174,9 @@ async def extraction_status_stream():
     """SSE endpoint for real-time progress streaming."""
     async def event_generator():
         while True:
-            data = json.dumps(_progress)
-            yield f"data: {data}\n\n"
-            if not _progress.get("running"):
+            snap = _progress_snapshot()
+            yield f"data: {json.dumps(snap)}\n\n"
+            if not snap.get("running"):
                 break
             await asyncio.sleep(0.5)
     return StreamingResponse(event_generator(), media_type="text/event-stream")

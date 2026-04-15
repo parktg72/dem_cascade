@@ -18,6 +18,7 @@ class HanaClient:
     port: int
     user: str
     password: str
+    ssl_validate: bool = True
     _conn: object = field(default=None, repr=False)
 
     def connect(self) -> None:
@@ -28,7 +29,7 @@ class HanaClient:
                 user=self.user,
                 password=self.password,
                 encrypt=True,
-                sslValidateCertificate=False,
+                sslValidateCertificate=self.ssl_validate,
             )
         except Exception as exc:
             raise HanaConnectionError(str(exc)) from exc

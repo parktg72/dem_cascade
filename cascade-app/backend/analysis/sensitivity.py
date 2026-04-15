@@ -33,6 +33,10 @@ SENSITIVITY_CONFIGS = {
         "description": "Treatment initiation window 365 days",
         "treatment_window_days": 365,
     },
+    "death_exclusion": {
+        "description": "Competing-risk: exclude decedents before each stage",
+        "death_exclusion": True,
+    },
 }
 
 
@@ -49,16 +53,15 @@ def run_sensitivity(
     results: Dict[str, List[CascadeResult]] = {}
 
     for config_name, config in SENSITIVITY_CONFIGS.items():
-        kdsq = config.get("kdsq_cutoff", base_kdsq_cutoff)
-        mpr = config.get("mpr_threshold", base_mpr)
-        window = config.get("treatment_window_days", base_window)
-
         cascade = compute_cascade_year(
             data_dir=data_dir,
             year=year,
-            kdsq_cutoff=kdsq,
-            mpr_threshold=mpr,
-            treatment_window_days=window,
+            kdsq_cutoff=config.get("kdsq_cutoff", base_kdsq_cutoff),
+            mpr_threshold=config.get("mpr_threshold", base_mpr),
+            treatment_window_days=config.get("treatment_window_days", base_window),
+            require_drug=config.get("require_drug", True),
+            nasdek_year=config.get("nasdek_year"),
+            death_exclusion=config.get("death_exclusion", False),
         )
         results[config_name] = cascade
 
