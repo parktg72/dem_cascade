@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { reportApi } from '../api/client';
 
 export default function ReportBuilder() {

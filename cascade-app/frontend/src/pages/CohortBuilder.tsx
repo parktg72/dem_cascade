@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { extractApi } from '../api/client';
 
 const DEFAULT_ICD = ['F00', 'F000', 'F001', 'F002', 'F009', 'F01', 'F03', 'G300', 'G309'];
@@ -9,7 +9,6 @@ interface FormState {
   start_yyyymm: string;
   end_yyyymm: string;
   icd_codes: string;
-  salt: string;
 }
 
 const FIELDS: Array<[keyof FormState, string, string]> = [
@@ -26,7 +25,6 @@ export default function CohortBuilder() {
     start_yyyymm: '200901',
     end_yyyymm: '202312',
     icd_codes: DEFAULT_ICD.join(', '),
-    salt: 'cascade_salt_2024',
   });
   const [status, setStatus] = useState('');
   const [running, setRunning] = useState(false);
@@ -44,7 +42,6 @@ export default function CohortBuilder() {
         icd_positions: [1, 2],
         start_yyyymm: form.start_yyyymm,
         end_yyyymm: form.end_yyyymm,
-        salt: form.salt,
       };
       const res = await extractApi.startCohort(req);
       const data = res.data as { success: boolean; months?: number; error?: string };

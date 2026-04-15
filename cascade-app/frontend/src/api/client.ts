@@ -19,7 +19,6 @@ export interface CohortRequest {
   icd_positions: number[];
   start_yyyymm: string;
   end_yyyymm: string;
-  salt: string;
 }
 
 export interface CascadeResult {

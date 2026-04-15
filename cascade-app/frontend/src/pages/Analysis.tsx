@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { analysisApi } from '../api/client';
 import type { CascadeResult } from '../api/client';
 
