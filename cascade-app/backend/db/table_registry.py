@@ -40,10 +40,32 @@ ANTIDEMENTIA_DRUG_CODES = [
     "190001ATB", "190003ATD", "190031ALQ",           # Memantine
 ]
 
+# NaSDEK 2016 crude dementia prevalence, stratified by age × sex.
+# Source: 2016 전국 치매역학조사 최종보고서, 표 59 (한국 노인의 치매 조유병률,
+# 전체 치매). Crude (not standardized) rates — applying standardized rates to
+# NHIS populations would double-weight against the 2015 census distribution.
+# Keyed by (age_lo, age_hi, sex) where sex matches NHIS SEX_TYPE:
+#   "1" = male, "2" = female. Age bounds inclusive.
 NASDEK_RATES = {
-    (65, 69): 0.042,
-    (70, 74): 0.080,
-    (75, 79): 0.145,
-    (80, 84): 0.240,
-    (85, 99): 0.415,
+    (65, 69, "1"): 0.0281,
+    (70, 74, "1"): 0.0315,
+    (75, 79, "1"): 0.0501,
+    (80, 84, "1"): 0.1465,
+    (85, 120, "1"): 0.2216,
+    (65, 69, "2"): 0.0196,
+    (70, 74, "2"): 0.0384,
+    (75, 79, "2"): 0.0868,
+    (80, 84, "2"): 0.2173,
+    (85, 120, "2"): 0.3534,
+}
+
+# 2008 Korean nationwide dementia survey vintage rates (sensitivity analysis).
+# Retained as age-only — the 2008 NaSDEK report's sex × age joint table has
+# not been re-keyed here. estimate_stage1 auto-detects the key arity.
+NASDEK_RATES_2008 = {
+    (65, 69): 0.036,
+    (70, 74): 0.065,
+    (75, 79): 0.122,
+    (80, 84): 0.214,
+    (85, 120): 0.376,
 }

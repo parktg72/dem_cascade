@@ -18,7 +18,7 @@ def test_full_where_clause():
     c = CohortCondition(
         age_min=65, age_max=99, yyyymm="202201",
         icd_codes=["F00"], icd_match="any", icd_positions=[1],
-        sex=None, insurance_types=None, custom_sql=None
+        sex=None, insurance_types=None,
     )
     where = c.to_where_clause(byear_col="B.BYEAR", yyyymm="202201")
     assert "WHERE" in where

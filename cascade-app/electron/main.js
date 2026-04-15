@@ -51,14 +51,21 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1400,
     height: 900,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true }
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+    },
   });
   const isDev = process.env.NODE_ENV === 'development';
-  win.loadURL(
-    isDev
-      ? 'http://localhost:5173'
-      : `file://${path.join(__dirname, '../frontend/dist/index.html')}`
-  );
+  if (isDev) {
+    win.loadURL('http://localhost:5173');
+  } else {
+    win.loadFile(path.join(__dirname, '../frontend/dist/index.html'));
+  }
 }
 
 app.whenReady().then(() => {
@@ -71,7 +78,30 @@ app.whenReady().then(() => {
     });
 });
 
+function stopPython() {
+  if (!pythonProcess || pythonProcess.killed) return;
+  const pid = pythonProcess.pid;
+  try {
+    if (process.platform === 'win32') {
+      // Force-kill the whole process tree — uvicorn spawns child workers.
+      spawn('taskkill', ['/pid', String(pid), '/f', '/t'], { stdio: 'ignore' });
+    } else {
+      pythonProcess.kill('SIGTERM');
+      setTimeout(() => {
+        if (pythonProcess && !pythonProcess.killed) {
+          try { pythonProcess.kill('SIGKILL'); } catch (_) {}
+        }
+      }, 3000);
+    }
+  } catch (err) {
+    console.error('[python] stop failed:', err.message);
+  }
+}
+
 app.on('window-all-closed', () => {
-  if (pythonProcess) pythonProcess.kill();
+  stopPython();
   app.quit();
 });
+
+app.on('before-quit', stopPython);
+process.on('exit', stopPython);
