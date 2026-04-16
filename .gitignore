@@ -39,3 +39,6 @@ cascade_data/
 
 # Logs
 *.log
+
+# Reference docs (local only, not code)
+epi_doc/

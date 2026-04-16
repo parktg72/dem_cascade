@@ -31,6 +31,17 @@ def _wilson_ci(k: int, n: int, z: float = 1.96):
     return max(0.0, (centre - margin) * 100), min(100.0, (centre + margin) * 100)
 
 
+KDSQP_COLS = ("KDSQP_TOT", "KDSQ_TOT", "Q_KDSQ_TOT")
+KDSQC_COLS = ("KDSQC_TOT",)
+
+
+def _first_present_series(df: pd.DataFrame, candidates) -> pd.Series | None:
+    for col in candidates:
+        if col in df.columns:
+            return df[col]
+    return None
+
+
 def compute_cascade_year(
     data_dir: Path,
     year: int,
@@ -39,8 +50,17 @@ def compute_cascade_year(
     treatment_window_days: int = 180,
 ) -> List[CascadeResult]:
     """
-    Compute the 8-stage Cascade for a given year using DuckDB over Parquet.
-    Returns list of CascadeResult (stages 1-N, whichever data is available).
+    Compute the Dementia Cascade of Care for `year` from Parquet via DuckDB.
+
+    Stage implementation status (see protocol_dementia_cascade_of_care.md):
+        Stage 1: Estimated Prevalent (NaSDEK rates x BFC pop)   — IMPLEMENTED
+        Stage 2: Screened (KDSQ-P or KDSQ-C taken, age >= 65)   — IMPLEMENTED
+        Stage 3: Screen-Positive (KDSQ-C >= cutoff)             — IMPLEMENTED
+        Stage 4: Diagnosed (ICD main/1st-sub, claims)           — PENDING (HANA)
+        Stage 5: Diagnosed-Strict (ICD + Rx + visits)           — PENDING (HANA)
+        Stage 6: Treated (antidementia within window)           — PENDING (HANA)
+        Stage 7: Persistent (MPR >= threshold at 180/365d)      — PENDING (HANA)
+        Stage 8: LTCI (dementia grade 5 / cognitive support)    — PENDING (HANA)
     """
     data_dir = Path(data_dir)
     results: List[CascadeResult] = []
@@ -69,7 +89,7 @@ def compute_cascade_year(
                        year=year, pct_of_prior=100.0)
     results.append(r1)
 
-    # Stage 2: Screened (KDSQ-C present in checkup)
+    # Stage 2: Screened (KDSQ-P or KDSQ-C taken)
     checkup_files = list(data_dir.glob(f"checkup/g1eq_{year}.parquet"))
     if not checkup_files:
         con.close()
@@ -78,8 +98,20 @@ def compute_cascade_year(
     checkup_path = str(checkup_files[0])
     checkup_df = con.execute(f"SELECT * FROM read_parquet('{checkup_path}')").df()
 
-    # Stage 2: has any KDSQ record
-    screened_n = len(checkup_df[checkup_df["KDSQC_TOT"].notna()])
+    # Protocol: Stage 2 = 65+ who took KDSQ-P OR KDSQ-C (KDSQ-C is triggered
+    # only when KDSQ-P >= 4, so presence of either column marks participation).
+    kdsqp_series = _first_present_series(checkup_df, KDSQP_COLS)
+    kdsqc_series = _first_present_series(checkup_df, KDSQC_COLS)
+    if kdsqp_series is None and kdsqc_series is None:
+        con.close()
+        return results
+
+    taken_mask = pd.Series(False, index=checkup_df.index)
+    if kdsqp_series is not None:
+        taken_mask |= kdsqp_series.notna()
+    if kdsqc_series is not None:
+        taken_mask |= kdsqc_series.notna()
+    screened_n = int(taken_mask.sum())
     if screened_n > 0:
         lo, hi = _wilson_ci(screened_n, stage1_n)
         results.append(CascadeResult(
@@ -90,7 +122,10 @@ def compute_cascade_year(
         ))
 
         # Stage 3: Screen-Positive (KDSQ-C >= cutoff)
-        kdsqc_numeric = pd.to_numeric(checkup_df["KDSQC_TOT"], errors="coerce")
+        if kdsqc_series is None:
+            con.close()
+            return results
+        kdsqc_numeric = pd.to_numeric(kdsqc_series, errors="coerce")
         screen_pos_n = int((kdsqc_numeric >= kdsq_cutoff).sum())
         lo3, hi3 = _wilson_ci(screen_pos_n, stage1_n)
         results.append(CascadeResult(

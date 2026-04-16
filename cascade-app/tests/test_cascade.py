@@ -42,3 +42,39 @@ def test_compute_cascade_year_returns_list(tmp_path):
     assert isinstance(results, list)
     assert len(results) >= 1
     assert all(isinstance(r, CascadeResult) for r in results)
+
+
+def test_stage2_counts_kdsqp_only_participants(tmp_path):
+    """Protocol: Stage 2 = took KDSQ-P OR KDSQ-C. KDSQ-P-only (score < 4,
+    so KDSQ-C not triggered) must still count as screened."""
+    make_bfc(tmp_path, n=500)
+    n = 500
+    checkup = pd.DataFrame({
+        "INDI_DSCM_NO": [str(i) for i in range(n)],
+        "EXMD_BZ_YYYY": ["2022"] * n,
+        # Everyone has KDSQ-P; only half progressed to KDSQ-C
+        "KDSQP_TOT": [str(i % 10) for i in range(n)],
+        "KDSQC_TOT": [str(i % 10) if i % 2 == 0 else None for i in range(n)],
+    })
+    (tmp_path / "checkup").mkdir(exist_ok=True)
+    checkup.to_parquet(tmp_path / "checkup" / "g1eq_2022.parquet")
+    results = compute_cascade_year(tmp_path, year=2022, kdsq_cutoff=6)
+    stage2 = next((r for r in results if r.stage == 2), None)
+    assert stage2 is not None
+    assert stage2.n == n, f"expected all {n} KDSQ-P takers screened, got {stage2.n}"
+
+
+def test_stage2_kdsqp_only_without_kdsqc_column(tmp_path):
+    """KDSQ-C column absent entirely: Stage 2 still computed from KDSQ-P."""
+    make_bfc(tmp_path, n=300)
+    checkup = pd.DataFrame({
+        "INDI_DSCM_NO": [str(i) for i in range(300)],
+        "EXMD_BZ_YYYY": ["2022"] * 300,
+        "KDSQP_TOT": [str(i % 5) for i in range(300)],
+    })
+    (tmp_path / "checkup").mkdir(exist_ok=True)
+    checkup.to_parquet(tmp_path / "checkup" / "g1eq_2022.parquet")
+    results = compute_cascade_year(tmp_path, year=2022, kdsq_cutoff=6)
+    stages = {r.stage for r in results}
+    assert 2 in stages
+    assert 3 not in stages  # no KDSQ-C column → no Stage 3
