@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { dbApi } from '../api/client';
+import { useState } from 'react';
+import { dbApi, getErrorMessage } from '../api/client';
+import type { CSSProperties } from 'react';
 
 interface FormState {
   host: string;
@@ -12,16 +13,23 @@ export default function DBConnection() {
   const [form, setForm] = useState<FormState>({ host: '', port: 30015, user: '', password: '' });
   const [status, setStatus] = useState('');
   const [testing, setTesting] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+
+  const canSubmit = form.host.trim() !== '' && form.user.trim() !== ''
+    && form.port >= 1 && form.port <= 65535;
 
   const connect = async () => {
-    setStatus('Connecting...');
+    if (!canSubmit) return;
+    setConnecting(true);
+    setStatus('연결 중...');
     try {
       const res = await dbApi.connect({ ...form, port: Number(form.port) });
       const data = res.data as { success: boolean; message: string };
       setStatus(data.success ? '✅ ' + data.message : '❌ ' + data.message);
     } catch (e: unknown) {
-      setStatus('❌ Error: ' + (e instanceof Error ? e.message : String(e)));
+      setStatus('❌ ' + getErrorMessage(e));
     }
+    setConnecting(false);
   };
 
   const test = async () => {
@@ -29,9 +37,9 @@ export default function DBConnection() {
     try {
       const res = await dbApi.test();
       const data = res.data as { connected: boolean; error?: string };
-      setStatus(data.connected ? '✅ Connection OK' : '❌ ' + data.error);
-    } catch {
-      setStatus('❌ Connection failed');
+      setStatus(data.connected ? '✅ 연결 정상' : '❌ ' + (data.error ?? '연결 실패'));
+    } catch (e: unknown) {
+      setStatus('❌ ' + getErrorMessage(e));
     }
     setTesting(false);
   };
@@ -44,18 +52,26 @@ export default function DBConnection() {
       {(['host', 'port', 'user', 'password'] as FieldKey[]).map(field => (
         <div key={field} style={{ marginBottom: '1rem' }}>
           <label style={{ display: 'block', marginBottom: '4px', fontWeight: 500 }}>
-            {field.charAt(0).toUpperCase() + field.slice(1)}
+            {fieldLabel(field)}
           </label>
           <input
             type={field === 'password' ? 'password' : field === 'port' ? 'number' : 'text'}
             value={form[field]}
             onChange={e => setForm(p => ({ ...p, [field]: e.target.value }))}
+            placeholder={fieldPlaceholder(field)}
             style={inputStyle}
           />
         </div>
       ))}
+      {!canSubmit && form.host !== '' && (
+        <p style={{ color: '#c00', fontSize: '13px', marginBottom: '0.5rem' }}>
+          호스트, 사용자, 포트(1~65535)를 올바르게 입력하세요.
+        </p>
+      )}
       <div style={{ display: 'flex', gap: '1rem' }}>
-        <button onClick={connect} style={btnStyle('#003087')}>Connect</button>
+        <button onClick={connect} disabled={!canSubmit || connecting} style={btnStyle('#003087')}>
+          {connecting ? '연결 중...' : 'Connect'}
+        </button>
         <button onClick={test} disabled={testing} style={btnStyle('#555')}>
           {testing ? 'Testing...' : 'Test'}
         </button>
@@ -69,12 +85,28 @@ export default function DBConnection() {
   );
 }
 
-const inputStyle: React.CSSProperties = {
+function fieldLabel(field: string): string {
+  const labels: Record<string, string> = {
+    host: 'Host (호스트)', port: 'Port (포트)',
+    user: 'User (사용자)', password: 'Password (비밀번호)',
+  };
+  return labels[field] ?? field;
+}
+
+function fieldPlaceholder(field: string): string {
+  const ph: Record<string, string> = {
+    host: '예: 10.0.0.1', port: '30015',
+    user: '예: NHIS_USER', password: '',
+  };
+  return ph[field] ?? '';
+}
+
+const inputStyle: CSSProperties = {
   width: '100%', padding: '8px', border: '1px solid #ccc',
   borderRadius: '4px', fontSize: '14px', boxSizing: 'border-box',
 };
 
-const btnStyle = (bg: string): React.CSSProperties => ({
+const btnStyle = (bg: string): CSSProperties => ({
   padding: '8px 20px', background: bg, color: 'white',
   border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '14px',
 });
