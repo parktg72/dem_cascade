@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { extractApi } from '../api/client';
 
 const DEFAULT_ICD = ['F00', 'F000', 'F001', 'F002', 'F009', 'F01', 'F03', 'G300', 'G309'];
