@@ -80,7 +80,7 @@ Electron shell
 
 | Table | Unit | Partition key | Notes |
 |-------|------|--------------|-------|
-| `HBMT_TBGJME20` | Monthly | `MDCARE_STRT_YYYYMM` | Up to 180 files (15yr × 12mo) |
+| `HBMT_TBGJME20` | Monthly | `MDCARE_STRT_YYYYMM` | Up to 204 files (17yr × 12mo) |
 | `HBMT_TBGJME30` | Monthly | `MDCARE_STRT_YYYYMM` | |
 | `HBMT_TBGJME40` | Monthly | `MDCARE_STRT_YYYYMM` | |
 | `HBMT_TBGJME60` | Monthly | `MDCARE_STRT_YYYYMM` | |
@@ -137,7 +137,7 @@ Default preset — **Dementia 65+ (Protocol Default)**:
 - Age ≥ 65
 - ICD: F00, F00.0, F00.1, F00.2, F00.9, F01, F01.0–F01.3, F02.0, F02.3, F03, G30.0, G30.1, G30.8, G30.9
 - Min visits: outpatient ≥ 2 OR inpatient ≥ 1
-- Period: 2009-01 → 2023-12
+- Period: 2009-01 → 2025-12
 
 ### 3.4 BFC monthly extraction logic (from bfc+population.txt)
 
@@ -202,7 +202,7 @@ NaSDEK prevalence rates: 65–69: 4.2%, 70–74: 8.0%, 75–79: 14.5%, 80–84: 
 **A. Cascade metrics per stage**
 - N, % of previous stage, cumulative % of Stage 1
 - 95% CI (Wilson method)
-- Computed per year (2009–2023) and for index cross-section (2022)
+- Computed per year (2009–2025) and for index cross-section (2022, provisional: the latest index year whose follow-up completes within the 2025-12-31 data cut under the observation contract's 910-day upper bound. That bound is not derived from the stage definitions — the windows start from different events and Stage 8 has no window — so the index year is recomputed once contract and definitions are reconciled. Which stage is truncated differs by year; see 부록 1's completion table)
 
 **B. Multivariable logistic regression**
 - Outcome: dropout at each stage transition (e.g., Stage 3→4)
@@ -257,7 +257,7 @@ Width: single column (8.7cm) or full page (17.8cm)
 |-------|---------|
 | Table 1 | Baseline characteristics of study population |
 | Table 2 | Cascade of Care — primary results (2022 cross-section) |
-| Table 3 | Annual cascade trends (2009–2023) |
+| Table 3 | Annual cascade trends (2009–2025) |
 | Table 4 | Multivariable logistic regression — predictors of dropout |
 | Table 5 | ITS results — policy effect on each cascade stage |
 | Table S1–S7 | Sensitivity analyses |
